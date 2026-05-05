@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Admin Dashboard - Amebo Media Hub</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+      tailwind.config = {
+        theme: {
+          extend: {
+            colors: {
+              ink: '#080808',
+              charcoal: '#11121A',
+              neon: '#9B5CFF',
+              neon2: '#FF7B72'
+            },
+            boxShadow: {
+              glow: '0 0 30px rgba(155, 92, 255, 0.18)',
+              glow2: '0 0 20px rgba(255, 123, 114, 0.15)'
+            }
+          }
+        }
+      }
+    </script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" integrity="sha512-dY96g14ak9Sz6xjY+YQ1bOYX0QMhEJ5m/7olowqIhz0Wmynz0oXqdhB/nTRTYSgi5zIOD9f5Z2uL+Cbj2s1Hkg==" crossorigin="anonymous" referrerpolicy="no-referrer" />
+    <style>
+      body {
+        font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+        background: radial-gradient(circle at top, rgba(155, 92, 255, 0.22), transparent 22%),
+          linear-gradient(180deg, #050505 0%, #0f0f14 42%, #070708 100%);
+        min-height: 100vh;
+      }
+      .glass-card {
+        backdrop-filter: blur(24px);
+        background: rgba(18, 18, 26, 0.86);
+        border: 1px solid rgba(255, 255, 255, 0.12);
+        box-shadow: 0 30px 80px rgba(0, 0, 0, 0.36);
+      }
+      .btn-glow {
+        transition: transform 0.28s ease, box-shadow 0.28s ease, background-color 0.28s ease;
+      }
+      .btn-glow:hover {
+        transform: translateY(-1px) scale(1.02);
+        box-shadow: 0 20px 50px rgba(155, 92, 255, 0.18);
+      }
+      .loading-spinner {
+        display: inline-block;
+        width: 1rem;
+        height: 1rem;
+        border: 2px solid rgba(155, 92, 255, 0.3);
+        border-top-color: #9b5cff;
+        border-radius: 50%;
+        animation: spin 0.8s linear infinite;
+      }
+      @keyframes spin {
+        to { transform: rotate(360deg); }
+      }
+      .custom-scroll::-webkit-scrollbar {
+        width: 10px;
+      }
+      .custom-scroll::-webkit-scrollbar-track {
+        background: rgba(255, 255, 255, 0.02);
+      }
+      .custom-scroll::-webkit-scrollbar-thumb {
+        background: rgba(155, 92, 255, 0.35);
+        border-radius: 999px;
+      }
+    </style>
+  </head>
+  <body class="text-slate-200 scroll-smooth custom-scroll">
+    <div id="app" class="min-h-screen">
+      <!-- Header -->
+      <header class="sticky top-0 z-40 border-b border-white/5 bg-slate-950/90 backdrop-blur-xl">
+        <div class="mx-auto flex max-w-7xl items-center justify-between px-5 py-4 md:px-8">
+          <a href="firebase-index.html" class="flex items-center gap-3 text-lg font-semibold text-white">
+            <span class="inline-flex h-10 w-10 items-center justify-center rounded-2xl bg-gradient-to-br from-violet-500 to-fuchsia-500 text-base shadow-glow">
+              A
+            </span>
+            Amebo Admin
+          </a>
+          <div class="flex items-center gap-4">
+            <span id="adminEmail" class="text-sm text-violet-300"></span>
+            <button id="logoutBtn" class="btn-glow rounded-full border border-red-500/30 bg-red-500/10 px-4 py-2 text-sm text-red-200 transition hover:border-red-400 hover:bg-red-500/15">
+              Logout
+            </button>
+          </div>
+        </div>
+      </header>
+
+      <main class="mx-auto max-w-7xl px-5 py-12 md:px-8">
+        <!-- Dashboard Stats -->
+        <section class="mb-12 grid gap-4 md:grid-cols-3 lg:grid-cols-4">
+          <div class="rounded-[2rem] border border-white/10 bg-slate-950/80 p-6 shadow-glow">
+            <p class="text-sm uppercase tracking-[0.28em] text-violet-300">Total Posts</p>
+            <p id="totalCount" class="mt-3 text-3xl font-bold text-white">0</p>
+          </div>
+          <div class="rounded-[2rem] border border-white/10 bg-slate-950/80 p-6 shadow-glow">
+            <p class="text-sm uppercase tracking-[0.28em] text-emerald-300">Approved</p>
+            <p id="approvedCount" class="mt-3 text-3xl font-bold text-white">0</p>
+          </div>
+          <div class="rounded-[2rem] border border-white/10 bg-slate-950/80 p-6 shadow-glow">
+            <p class="text-sm uppercase tracking-[0.28em] text-yellow-300">Pending</p>
+            <p id="pendingCount" class="mt-3 text-3xl font-bold text-white">0</p>
+          </div>
+          <div class="rounded-[2rem] border border-white/10 bg-slate-950/80 p-6 shadow-glow">
+            <p class="text-sm uppercase tracking-[0.28em] text-red-300">Rejected</p>
+            <p id="rejectedCount" class="mt-3 text-3xl font-bold text-white">0</p>
+          </div>
+        </section>
+
+        <!-- Pending Posts Section -->
+        <section class="mb-12">
+          <div class="rounded-[2rem] border border-white/10 bg-slate-950/80 p-8 shadow-glow">
+            <div class="mb-6 flex items-center justify-between">
+              <div>
+                <p class="text-sm uppercase tracking-[0.28em] text-violet-300">Pending Review</p>
+                <h2 class="text-2xl font-semibold text-white">Posts awaiting approval</h2>
+              </div>
+              <button id="refreshBtn" class="btn-glow rounded-full border border-violet-500/30 bg-violet-500/10 px-4 py-2 text-sm text-violet-200 transition hover:border-violet-400 hover:bg-violet-500/15">
+                <i class="fas fa-sync-alt"></i> Refresh
+              </button>
+            </div>
+            <div id="pendingGrid" class="space-y-4">
+              <div class="flex items-center justify-center py-12">
+                <div class="loading-spinner"></div>
+                <span class="ml-3 text-slate-300">Loading pending posts...</span>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Approved Posts Section -->
+        <section class="mb-12">
+          <div class="rounded-[2rem] border border-white/10 bg-slate-950/80 p-8 shadow-glow">
+            <div class="mb-6">
+              <p class="text-sm uppercase tracking-[0.28em] text-emerald-300">Live Posts</p>
+              <h2 class="text-2xl font-semibold text-white">Approved and published</h2>
+            </div>
+            <div id="approvedGrid" class="grid gap-4 md:grid-cols-2">
+              <div class="col-span-full flex items-center justify-center py-12">
+                <div class="loading-spinner"></div>
+                <span class="ml-3 text-slate-300">Loading approved posts...</span>
+              </div>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <!-- Firebase SDK -->
+    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-storage.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js"></script>
+
+    <script src="firebase-config.js"></script>
+    <script src="admin-app.js"></script>
+  </body>
+</html>

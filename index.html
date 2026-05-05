@@ -1,0 +1,1055 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Amebo Media Hub</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+      tailwind.config = {
+        theme: {
+          extend: {
+            colors: {
+              ink: "#080808",
+              charcoal: "#11121A",
+              neon: "#9B5CFF",
+              neon2: "#FF7B72",
+            },
+            boxShadow: {
+              glow: "0 0 30px rgba(155, 92, 255, 0.18)",
+              glow2: "0 0 20px rgba(255, 123, 114, 0.15)",
+            },
+          },
+        },
+      };
+    </script>
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"
+      integrity="sha512-dY96g14ak9Sz6xjY+YQ1bOYX0QMhEJ5m/7olowqIhz0Wmynz0oXqdhB/nTRTYSgi5zIOD9f5Z2uL+Cbj2s1Hkg=="
+      crossorigin="anonymous"
+      referrerpolicy="no-referrer"
+    />
+    <style>
+      body {
+        font-family:
+          Inter,
+          ui-sans-serif,
+          system-ui,
+          -apple-system,
+          BlinkMacSystemFont,
+          "Segoe UI",
+          sans-serif;
+        background:
+          radial-gradient(
+            circle at top,
+            rgba(155, 92, 255, 0.22),
+            transparent 22%
+          ),
+          linear-gradient(180deg, #050505 0%, #0f0f14 42%, #070708 100%);
+        min-height: 100vh;
+      }
+      main {
+        padding-top: 3rem;
+      }
+      .glass-card {
+        backdrop-filter: blur(24px);
+        background: rgba(18, 18, 26, 0.86);
+        border: 1px solid rgba(255, 255, 255, 0.12);
+        box-shadow: 0 30px 80px rgba(0, 0, 0, 0.36);
+      }
+      .section-panel {
+        padding: 2.2rem;
+      }
+      .scroll-smooth {
+        scroll-behavior: smooth;
+      }
+      .section-title::after {
+        content: "";
+        display: block;
+        width: 3rem;
+        height: 3px;
+        margin-top: 0.75rem;
+        background: linear-gradient(90deg, #9b5cff, #ff7b72);
+      }
+      .fade-in {
+        opacity: 0;
+        transform: translateY(18px);
+        animation: fadeInUp 0.9s ease forwards;
+      }
+      .reveal-on-scroll {
+        opacity: 0;
+        transform: translateY(28px);
+        transition:
+          opacity 0.9s ease,
+          transform 0.9s ease;
+      }
+      .reveal-on-scroll.revealed {
+        opacity: 1;
+        transform: translateY(0);
+      }
+      .interactive-card {
+        transition:
+          transform 0.35s ease,
+          box-shadow 0.35s ease,
+          border-color 0.35s ease;
+      }
+      .interactive-card:hover {
+        transform: translateY(-8px) scale(1.01);
+        box-shadow: 0 40px 110px rgba(0, 0, 0, 0.32);
+        border-color: rgba(155, 92, 255, 0.45);
+      }
+      .btn-glow {
+        transition:
+          transform 0.28s ease,
+          box-shadow 0.28s ease,
+          background-color 0.28s ease;
+      }
+      .btn-glow:hover {
+        transform: translateY(-1px) scale(1.02);
+        box-shadow: 0 20px 50px rgba(155, 92, 255, 0.18);
+      }
+      .nav-link {
+        position: relative;
+      }
+      .nav-link::after {
+        content: "";
+        position: absolute;
+        left: 0;
+        bottom: -0.375rem;
+        width: 100%;
+        height: 2px;
+        background: linear-gradient(90deg, #9b5cff, #ff7b72);
+        opacity: 0;
+        transform: scaleX(0);
+        transform-origin: left;
+        transition:
+          opacity 0.3s ease,
+          transform 0.3s ease;
+      }
+      .nav-link:hover::after {
+        opacity: 1;
+        transform: scaleX(1);
+      }
+      .input-glow:focus {
+        box-shadow: 0 0 0 4px rgba(155, 92, 255, 0.14);
+      }
+      .custom-scroll::-webkit-scrollbar {
+        width: 10px;
+      }
+      .custom-scroll::-webkit-scrollbar-track {
+        background: rgba(255, 255, 255, 0.02);
+      }
+      .custom-scroll::-webkit-scrollbar-thumb {
+        background: rgba(155, 92, 255, 0.35);
+        border-radius: 999px;
+      }
+    </style>
+  </head>
+  <body class="text-slate-200 scroll-smooth custom-scroll">
+    <div class="min-h-screen">
+      <header
+        class="sticky top-0 z-40 border-b border-white/5 bg-slate-950/90 backdrop-blur-xl"
+      >
+        <div
+          class="mx-auto flex max-w-7xl items-center justify-between px-5 py-4 md:px-8"
+        >
+          <a
+            href="#home"
+            class="flex items-center gap-3 text-lg font-semibold text-white"
+          >
+            <span
+              class="inline-flex h-10 w-10 items-center justify-center rounded-2xl bg-gradient-to-br from-violet-500 to-fuchsia-500 text-base shadow-glow"
+            >
+              A
+            </span>
+            Amebo Media
+          </a>
+          <nav class="hidden items-center gap-6 md:flex">
+            <a href="#home" class="nav-link transition hover:text-violet-300"
+              >Home</a
+            >
+            <a href="#links" class="nav-link transition hover:text-violet-300"
+              >Link-in-Bio</a
+            >
+            <a href="#submit" class="nav-link transition hover:text-violet-300"
+              >Submit</a
+            >
+            <a href="#feed" class="nav-link transition hover:text-violet-300"
+              >Feed</a
+            >
+            <a href="#ads" class="nav-link transition hover:text-violet-300"
+              >Advertise</a
+            >
+          </nav>
+          <button
+            id="openSubmitBtn"
+            class="btn-glow rounded-full border border-violet-500/30 bg-violet-500/10 px-4 py-2 text-sm text-violet-200 transition hover:border-violet-400 hover:bg-violet-500/15"
+          >
+            Submit Your Gist
+          </button>
+          <button onclick="addTestPost()">Test Submit</button>
+        </div>
+      </header>
+
+      <main class="mx-auto max-w-7xl px-5 pb-28 pt-12 md:px-8">
+        <!-- Hero Section -->
+        <section id="home" class="mb-16 grid gap-8 md:grid-cols-[1.2fr_0.8fr]">
+          <div class="flex flex-col justify-center gap-6">
+            <div
+              class="inline-flex items-center gap-3 rounded-full border border-violet-500/25 bg-white/5 px-4 py-2 text-sm text-violet-200 shadow-glow"
+            >
+              <span class="text-xl">🔥</span>
+              Daily viral updates for the Gen Z crowd
+            </div>
+            <div class="space-y-4">
+              <h1
+                class="max-w-3xl text-4xl font-semibold tracking-tight text-white sm:text-5xl"
+              >
+                Your Daily Dose of Gist & News
+              </h1>
+              <p class="max-w-2xl text-slate-300 sm:text-lg">
+                Explore trending gist, campus buzz, entertainment drops and
+                business promos in one sleek media hub built for social energy.
+              </p>
+            </div>
+            <div class="flex flex-wrap gap-3">
+              <a
+                href="#feed"
+                class="btn-glow rounded-full bg-violet-500 px-5 py-3 text-sm font-semibold text-white shadow-glow transition hover:-translate-y-0.5 hover:bg-violet-400"
+              >
+                Explore Viral Feed
+              </a>
+              <a
+                href="#ads"
+                class="btn-glow rounded-full border border-slate-700 px-5 py-3 text-sm text-slate-200 transition hover:border-violet-400 hover:text-violet-300"
+              >
+                Advertise With Us
+              </a>
+            </div>
+          </div>
+          <div
+            class="glass-card relative overflow-hidden rounded-[2rem] p-8 shadow-glow2"
+          >
+            <div
+              class="absolute right-0 top-0 h-32 w-32 rounded-full bg-violet-500/10 blur-3xl"
+            ></div>
+            <div
+              class="absolute left-0 bottom-0 h-24 w-24 rounded-full bg-orange-400/10 blur-3xl"
+            ></div>
+            <div class="space-y-4">
+              <div
+                class="flex items-center justify-between rounded-3xl bg-slate-900/80 p-4 shadow-lg shadow-black/20"
+              >
+                <div>
+                  <p
+                    class="text-sm uppercase tracking-[0.24em] text-violet-300"
+                  >
+                    Hot gist
+                  </p>
+                  <h2 class="text-xl font-semibold text-white">
+                    Campus crush saga
+                  </h2>
+                </div>
+                <div
+                  class="rounded-2xl bg-white/5 px-3 py-2 text-sm text-slate-200"
+                >
+                  Live
+                </div>
+              </div>
+              <div class="grid gap-4 sm:grid-cols-2">
+                <div
+                  class="rounded-3xl border border-white/10 bg-slate-950/80 p-5 shadow-xl shadow-black/20"
+                >
+                  <p class="text-3xl font-bold text-white">98%</p>
+                  <p class="mt-2 text-sm text-slate-400">
+                    Engagement spike across TikTok & Insta
+                  </p>
+                </div>
+                <div
+                  class="rounded-3xl border border-white/10 bg-slate-950/80 p-5 shadow-xl shadow-black/20"
+                >
+                  <p class="text-3xl font-bold text-white">4.5K</p>
+                  <p class="mt-2 text-sm text-slate-400">
+                    Shares in the last hour
+                  </p>
+                </div>
+              </div>
+              <div
+                class="rounded-3xl border border-violet-500/20 bg-slate-900/85 p-5"
+              >
+                <p class="text-sm uppercase tracking-[0.28em] text-violet-300">
+                  Why Amebo Media
+                </p>
+                <p class="mt-3 text-slate-300">
+                  A hub for localized buzz, express submissions, and promo
+                  channels shaped for trending conversations.
+                </p>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Trending and Category Sections -->
+        <section
+          class="grid gap-12 lg:grid-cols-[1.2fr_0.8fr] reveal-on-scroll"
+        >
+          <div class="space-y-12">
+            <div
+              class="rounded-[2rem] border border-white/10 bg-slate-950/80 p-8 shadow-glow"
+            >
+              <div
+                class="mb-6 flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between"
+              >
+                <div>
+                  <p
+                    class="text-sm uppercase tracking-[0.28em] text-violet-300"
+                  >
+                    Trending Gist
+                  </p>
+                  <h2 class="text-2xl font-semibold text-white">
+                    What’s buzzing now
+                  </h2>
+                </div>
+                <div class="flex flex-wrap gap-2">
+                  <button
+                    data-filter="all"
+                    class="filter-btn rounded-full border border-slate-700 px-4 py-2 text-sm text-slate-200 transition hover:border-violet-400 hover:text-violet-300"
+                  >
+                    All
+                  </button>
+                  <button
+                    data-filter="News"
+                    class="filter-btn rounded-full border border-slate-700 px-4 py-2 text-sm text-slate-200 transition hover:border-violet-400 hover:text-violet-300"
+                  >
+                    News
+                  </button>
+                  <button
+                    data-filter="Entertainment"
+                    class="filter-btn rounded-full border border-slate-700 px-4 py-2 text-sm text-slate-200 transition hover:border-violet-400 hover:text-violet-300"
+                  >
+                    Entertainment
+                  </button>
+                </div>
+              </div>
+              <div id="trendingGrid" class="grid gap-4 md:grid-cols-2"></div>
+            </div>
+
+            <div
+              class="rounded-[2rem] border border-white/10 bg-slate-950/80 p-8 shadow-glow"
+            >
+              <div class="mb-6 flex items-center justify-between gap-4">
+                <div>
+                  <p
+                    class="text-sm uppercase tracking-[0.28em] text-violet-300"
+                  >
+                    Entertainment
+                  </p>
+                  <h2 class="text-2xl font-semibold text-white">
+                    Culture, movies, vibes
+                  </h2>
+                </div>
+                <div class="text-sm text-slate-400">Swipe to explore</div>
+              </div>
+              <div
+                id="entertainmentGrid"
+                class="grid gap-4 sm:grid-cols-2"
+              ></div>
+            </div>
+
+            <div
+              class="rounded-[2rem] border border-white/10 bg-slate-950/80 p-8 shadow-glow"
+            >
+              <div class="mb-6 flex items-center justify-between gap-4">
+                <div>
+                  <p
+                    class="text-sm uppercase tracking-[0.28em] text-violet-300"
+                  >
+                    News
+                  </p>
+                  <h2 class="text-2xl font-semibold text-white">
+                    Fresh headlines
+                  </h2>
+                </div>
+                <div class="text-sm text-slate-400">Updated daily</div>
+              </div>
+              <div id="newsGrid" class="grid gap-4"></div>
+            </div>
+          </div>
+
+          <aside id="links" class="space-y-8">
+            <div
+              class="rounded-[2rem] border border-white/10 bg-slate-950/80 p-8 shadow-glow"
+            >
+              <p class="text-sm uppercase tracking-[0.28em] text-violet-300">
+                Smart Link-in-Bio
+              </p>
+              <h2 class="text-2xl font-semibold text-white">
+                Connect your digital wave
+              </h2>
+              <p class="mt-3 text-slate-400">
+                One place for your socials, groups, embeds, and quick join
+                links.
+              </p>
+              <div class="mt-6 grid gap-3">
+                <a
+                  href="#"
+                  class="flex items-center gap-3 rounded-3xl border border-white/10 bg-slate-900/80 px-4 py-4 transition hover:border-violet-400 hover:bg-slate-900"
+                >
+                  <i class="fab fa-instagram text-2xl text-pink-400"></i>
+                  <div>
+                    <p class="font-semibold text-white">Instagram</p>
+                    <p class="text-sm text-slate-400">
+                      Follow our latest video snippets
+                    </p>
+                  </div>
+                </a>
+                <a
+                  href="#"
+                  class="flex items-center gap-3 rounded-3xl border border-white/10 bg-slate-900/80 px-4 py-4 transition hover:border-violet-400 hover:bg-slate-900"
+                >
+                  <i class="fab fa-tiktok text-2xl text-white"></i>
+                  <div>
+                    <p class="font-semibold text-white">TikTok</p>
+                    <p class="text-sm text-slate-400">
+                      Catch the trendiest short clips
+                    </p>
+                  </div>
+                </a>
+                <a
+                  href="#"
+                  class="flex items-center gap-3 rounded-3xl border border-white/10 bg-slate-900/80 px-4 py-4 transition hover:border-violet-400 hover:bg-slate-900"
+                >
+                  <i class="fab fa-twitter text-2xl text-sky-400"></i>
+                  <div>
+                    <p class="font-semibold text-white">Twitter</p>
+                    <p class="text-sm text-slate-400">
+                      Join the community discussion
+                    </p>
+                  </div>
+                </a>
+              </div>
+              <div class="mt-6 grid gap-3">
+                <a
+                  href="#"
+                  class="rounded-3xl bg-emerald-500/10 px-4 py-4 text-sm text-emerald-300 transition hover:bg-emerald-500/15"
+                >
+                  <i class="fab fa-whatsapp mr-3"></i> Join WhatsApp Channel
+                </a>
+                <a
+                  href="#"
+                  class="rounded-3xl bg-sky-500/10 px-4 py-4 text-sm text-sky-300 transition hover:bg-sky-500/15"
+                >
+                  <i class="fab fa-telegram-plane mr-3"></i> Join Telegram Group
+                </a>
+              </div>
+            </div>
+            <div
+              class="rounded-[2rem] border border-white/10 bg-slate-950/80 p-8 shadow-glow"
+            >
+              <p class="text-sm uppercase tracking-[0.28em] text-violet-300">
+                Embedded Spotlight
+              </p>
+              <div class="mt-5 space-y-4">
+                <div
+                  class="rounded-3xl border border-white/10 bg-slate-900/80 p-4"
+                >
+                  <div class="mb-3 flex items-center justify-between">
+                    <span class="text-sm text-slate-400">TikTok Preview</span>
+                    <span
+                      class="text-xs uppercase tracking-[0.24em] text-violet-300"
+                      >Viral</span
+                    >
+                  </div>
+                  <div
+                    class="aspect-video overflow-hidden rounded-3xl bg-black/50"
+                  ></div>
+                </div>
+                <div
+                  class="rounded-3xl border border-white/10 bg-slate-900/80 p-4"
+                >
+                  <div class="mb-3 flex items-center justify-between">
+                    <span class="text-sm text-slate-400">Instagram Reel</span>
+                    <span
+                      class="text-xs uppercase tracking-[0.24em] text-violet-300"
+                      >Featured</span
+                    >
+                  </div>
+                  <div
+                    class="aspect-video overflow-hidden rounded-3xl bg-black/50"
+                  ></div>
+                </div>
+              </div>
+            </div>
+          </aside>
+        </section>
+
+        <!-- Fan Submission + Admin Dashboard -->
+        <section
+          id="submit"
+          class="mt-16 grid gap-10 lg:grid-cols-[1.1fr_0.9fr] reveal-on-scroll"
+        >
+          <div
+            class="rounded-[2rem] border border-white/10 bg-slate-950/80 p-8 shadow-glow"
+          >
+            <p class="text-sm uppercase tracking-[0.28em] text-violet-300">
+              Fan Submission
+            </p>
+            <h2 class="mt-3 text-3xl font-semibold text-white">
+              Submit Your Gist
+            </h2>
+            <p class="mt-4 max-w-2xl text-slate-400">
+              Send in your hottest buzz, relationship tea, campus rumours, or
+              news snippets. Our mock approval dashboard keeps the vibe
+              authentic.
+            </p>
+            <div class="mt-8 grid gap-4 sm:grid-cols-2">
+              <div
+                class="rounded-3xl border border-white/10 bg-slate-900/85 p-5"
+              >
+                <p class="text-4xl font-semibold text-white">4.8K</p>
+                <p class="mt-2 text-sm text-slate-400">
+                  Submissions this month
+                </p>
+              </div>
+              <div
+                class="rounded-3xl border border-white/10 bg-slate-900/85 p-5"
+              >
+                <p class="text-4xl font-semibold text-white">98%</p>
+                <p class="mt-2 text-sm text-slate-400">
+                  Approval readiness score
+                </p>
+              </div>
+            </div>
+            <div class="mt-8 flex items-center gap-4">
+              <button
+                id="openSubmitBtn2"
+                class="btn-glow rounded-full bg-violet-500 px-6 py-3 text-sm font-semibold text-white transition hover:bg-violet-400"
+              >
+                Open Submission Form
+              </button>
+              <span
+                class="rounded-full bg-white/5 px-4 py-2 text-sm text-slate-300"
+                >Anonymous available</span
+              >
+            </div>
+          </div>
+
+          <div
+            class="rounded-[2rem] border border-white/10 bg-slate-950/80 p-7 shadow-glow"
+          >
+            <div class="flex items-center justify-between">
+              <div>
+                <p class="text-sm uppercase tracking-[0.28em] text-violet-300">
+                  Admin Approval Dashboard
+                </p>
+                <h3 class="mt-2 text-2xl font-semibold text-white">
+                  Pending Posts
+                </h3>
+              </div>
+              <span
+                class="rounded-full bg-violet-500/10 px-3 py-1 text-xs uppercase tracking-[0.24em] text-violet-200"
+                >Mock UI</span
+              >
+            </div>
+            <div id="pendingList" class="mt-6 space-y-4"></div>
+          </div>
+        </section>
+
+        <!-- Viral Feed -->
+        <section id="feed" class="mt-16 space-y-8 reveal-on-scroll">
+          <div
+            class="rounded-[2rem] border border-white/10 bg-slate-950/80 p-8 shadow-glow"
+          >
+            <div
+              class="flex flex-col gap-4 md:flex-row md:items-center md:justify-between"
+            >
+              <div>
+                <p class="text-sm uppercase tracking-[0.28em] text-violet-300">
+                  Viral Feed
+                </p>
+                <h2 class="text-3xl font-semibold text-white">
+                  Live posts and trends
+                </h2>
+              </div>
+              <div class="grid gap-3 sm:grid-cols-3">
+                <button
+                  class="category-btn rounded-full border border-slate-700 px-4 py-2 text-sm text-slate-200 transition hover:border-violet-400 hover:text-violet-300"
+                  data-category="All"
+                >
+                  All
+                </button>
+                <button
+                  class="category-btn rounded-full border border-slate-700 px-4 py-2 text-sm text-slate-200 transition hover:border-violet-400 hover:text-violet-300"
+                  data-category="Campus Gist"
+                >
+                  Campus
+                </button>
+                <button
+                  class="category-btn rounded-full border border-slate-700 px-4 py-2 text-sm text-slate-200 transition hover:border-violet-400 hover:text-violet-300"
+                  data-category="Relationship"
+                >
+                  Love
+                </button>
+              </div>
+            </div>
+            <div class="mt-8 grid gap-5 lg:grid-cols-2" id="feedGrid"></div>
+          </div>
+          <div
+            class="rounded-[2rem] border border-violet-500/20 bg-gradient-to-r from-violet-950/80 to-slate-950/90 p-8 shadow-glow"
+          >
+            <div
+              class="flex flex-col gap-4 md:flex-row md:items-center md:justify-between"
+            >
+              <div>
+                <p class="text-sm uppercase tracking-[0.28em] text-pink-300">
+                  Hot Gist of the Day
+                </p>
+                <h3 class="text-2xl font-semibold text-white">
+                  Trending college romance drama
+                </h3>
+              </div>
+              <a
+                href="#submit"
+                class="rounded-full bg-white/10 px-5 py-3 text-sm font-semibold text-white transition hover:bg-white/15"
+              >
+                Add your gist now
+              </a>
+            </div>
+            <p class="mt-4 max-w-2xl text-slate-300">
+              A trending submission that sparked community reactions with over
+              12k views, 3.4k shares, and nonstop comments.
+            </p>
+          </div>
+        </section>
+
+        <!-- Advertise Page -->
+        <section id="ads" class="mt-16 space-y-8 reveal-on-scroll">
+          <div
+            class="rounded-[2rem] border border-white/10 bg-slate-950/80 p-8 shadow-glow"
+          >
+            <p class="text-sm uppercase tracking-[0.28em] text-violet-300">
+              Advertise With Us
+            </p>
+            <h2 class="mt-3 text-3xl font-semibold text-white">
+              Monetize your brand through Amebo Media
+            </h2>
+            <p class="mt-4 max-w-2xl text-slate-400">
+              Premium promo channels for businesses, groups, and influencers who
+              want the hottest exposure.
+            </p>
+          </div>
+          <div class="grid gap-6 lg:grid-cols-3">
+            <article
+              class="glass-card rounded-[2rem] border border-white/10 p-8 shadow-glow transition hover:-translate-y-1"
+            >
+              <div class="flex items-center justify-between gap-4">
+                <p class="text-sm uppercase tracking-[0.28em] text-violet-300">
+                  Basic Promo
+                </p>
+                <span
+                  class="rounded-full bg-violet-500/10 px-3 py-1 text-xs text-violet-200"
+                  >Starter</span
+                >
+              </div>
+              <div class="mt-6">
+                <p class="text-4xl font-semibold text-white">$120</p>
+                <p class="mt-2 text-slate-400">One-week social spotlight</p>
+              </div>
+              <ul class="mt-6 space-y-3 text-slate-300">
+                <li>• Featured post on feed</li>
+                <li>• Social story callout</li>
+                <li>• One creative caption</li>
+              </ul>
+              <a
+                href="#"
+                class="btn-glow mt-6 inline-flex rounded-full bg-violet-500 px-5 py-3 text-sm font-semibold text-white transition hover:bg-violet-400"
+              >
+                Contact via WhatsApp
+              </a>
+            </article>
+            <article
+              class="glass-card rounded-[2rem] border border-white/10 p-8 shadow-glow transition hover:-translate-y-1"
+            >
+              <div class="flex items-center justify-between gap-4">
+                <p class="text-sm uppercase tracking-[0.28em] text-violet-300">
+                  Premium Shoutout
+                </p>
+                <span
+                  class="rounded-full bg-orange-400/10 px-3 py-1 text-xs text-orange-200"
+                  >Boost</span
+                >
+              </div>
+              <div class="mt-6">
+                <p class="text-4xl font-semibold text-white">$240</p>
+                <p class="mt-2 text-slate-400">Multi-platform campaign</p>
+              </div>
+              <ul class="mt-6 space-y-3 text-slate-300">
+                <li>• Video + story + reel</li>
+                <li>• Caption & CTA tracking</li>
+                <li>• 48-hour highlight period</li>
+              </ul>
+              <a
+                href="#"
+                class="btn-glow mt-6 inline-flex rounded-full bg-orange-500 px-5 py-3 text-sm font-semibold text-white transition hover:bg-orange-400"
+              >
+                Contact via WhatsApp
+              </a>
+            </article>
+            <article
+              class="glass-card rounded-[2rem] border border-white/10 p-8 shadow-glow transition hover:-translate-y-1"
+            >
+              <div class="flex items-center justify-between gap-4">
+                <p class="text-sm uppercase tracking-[0.28em] text-violet-300">
+                  Sponsored Post
+                </p>
+                <span
+                  class="rounded-full bg-emerald-400/10 px-3 py-1 text-xs text-emerald-200"
+                  >Elite</span
+                >
+              </div>
+              <div class="mt-6">
+                <p class="text-4xl font-semibold text-white">$380</p>
+                <p class="mt-2 text-slate-400">Full campaign placement</p>
+              </div>
+              <ul class="mt-6 space-y-3 text-slate-300">
+                <li>• Dedicated article feature</li>
+                <li>• Top feed pin</li>
+                <li>• Analytics snapshot</li>
+              </ul>
+              <a
+                href="#"
+                class="btn-glow mt-6 inline-flex rounded-full bg-sky-500 px-5 py-3 text-sm font-semibold text-white transition hover:bg-sky-400"
+              >
+                Contact via WhatsApp
+              </a>
+            </article>
+          </div>
+          <div class="grid gap-6 lg:grid-cols-[1fr_0.9fr]">
+            <div
+              class="rounded-[2rem] border border-white/10 bg-slate-950/80 p-7 shadow-glow"
+            >
+              <p class="text-sm uppercase tracking-[0.28em] text-violet-300">
+                Contact Form
+              </p>
+              <h3 class="mt-3 text-2xl font-semibold text-white">
+                Partner with our platform
+              </h3>
+              <form id="businessForm" class="mt-6 space-y-4">
+                <input
+                  type="text"
+                  placeholder="Business name"
+                  class="input-glow w-full rounded-3xl border border-white/10 bg-slate-900/80 px-4 py-3 text-slate-100 outline-none transition"
+                />
+                <input
+                  type="email"
+                  placeholder="Email address"
+                  class="input-glow w-full rounded-3xl border border-white/10 bg-slate-900/80 px-4 py-3 text-slate-100 outline-none transition"
+                />
+                <textarea
+                  placeholder="Campaign details"
+                  rows="4"
+                  class="input-glow w-full rounded-3xl border border-white/10 bg-slate-900/80 px-4 py-3 text-slate-100 outline-none transition"
+                ></textarea>
+                <button
+                  type="submit"
+                  class="w-full rounded-3xl bg-violet-500 px-5 py-3 text-sm font-semibold text-white transition hover:bg-violet-400"
+                >
+                  Send Request
+                </button>
+              </form>
+            </div>
+            <div
+              class="rounded-[2rem] border border-white/10 bg-slate-950/80 p-7 shadow-glow"
+            >
+              <p class="text-sm uppercase tracking-[0.28em] text-violet-300">
+                Why advertise
+              </p>
+              <ul class="mt-6 space-y-4 text-slate-300">
+                <li class="flex gap-3">
+                  <i class="fas fa-bolt text-violet-400"></i> High visibility to
+                  active youth audiences.
+                </li>
+                <li class="flex gap-3">
+                  <i class="fas fa-chart-line text-sky-400"></i> Trend-driven
+                  placement for maximum shares.
+                </li>
+                <li class="flex gap-3">
+                  <i class="fas fa-comments text-emerald-400"></i> Engaging copy
+                  and rapid social feedback.
+                </li>
+              </ul>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <footer class="border-t border-white/5 bg-slate-950/90 py-8">
+      <div
+        class="mx-auto flex max-w-7xl flex-col gap-6 px-5 text-slate-400 md:px-8 md:flex-row md:items-center md:justify-between"
+      >
+        <div>
+          <p class="text-lg font-semibold text-white">Amebo Media Hub</p>
+          <p class="mt-2 text-sm">
+            Designed for viral social energy and premium media exposure.
+          </p>
+        </div>
+        <div class="flex flex-wrap gap-4 text-sm">
+          <a href="#home" class="transition hover:text-violet-300">Home</a>
+          <a href="#links" class="transition hover:text-violet-300"
+            >Link-in-Bio</a
+          >
+          <a href="#submit" class="transition hover:text-violet-300">Submit</a>
+          <a href="#ads" class="transition hover:text-violet-300">Advertise</a>
+        </div>
+      </div>
+      <div
+        class="mx-auto mt-6 max-w-7xl px-5 text-center text-xs text-slate-500 md:px-8"
+      >
+        © 2026 Amebo Media Hub. All rights reserved.
+      </div>
+    </footer>
+
+    <!-- Modal overlay -->
+    <div
+      id="modalOverlay"
+      class="fixed inset-0 z-50 hidden items-center justify-center bg-black/70 px-4 py-8"
+    >
+      <div
+        class="relative w-full max-w-2xl rounded-[2rem] border border-white/10 bg-slate-950/95 p-8 shadow-xl shadow-black/40"
+      >
+        <button
+          id="modalClose"
+          class="absolute right-5 top-5 rounded-full bg-white/10 px-3 py-2 text-slate-200 transition hover:bg-white/15"
+        >
+          <i class="fas fa-times"></i>
+        </button>
+        <div class="space-y-4">
+          <p class="text-sm uppercase tracking-[0.28em] text-violet-300">
+            Submit Your Gist
+          </p>
+          <h2 class="text-3xl font-semibold text-white">
+            Share your latest story
+          </h2>
+          <p class="text-slate-400">
+            Fill in your details and we’ll add your gist to the mock review
+            queue.
+          </p>
+        </div>
+        <form id="submissionForm" class="mt-8 space-y-5">
+          <div class="grid gap-4 sm:grid-cols-2">
+            <input
+              id="postTitle"
+              type="text"
+              placeholder="Title"
+              required
+              class="input-glow w-full rounded-3xl border border-white/10 bg-slate-900/80 px-4 py-3 text-slate-100 outline-none transition"
+            />
+            <select
+              id="postCategory"
+              required
+              class="input-glow w-full rounded-3xl border border-white/10 bg-slate-900/80 px-4 py-3 text-slate-100 outline-none transition"
+            >
+              <option value="">Select category</option>
+              <option value="News">News</option>
+              <option value="Entertainment">Entertainment</option>
+              <option value="Campus Gist">Campus Gist</option>
+              <option value="Relationship">Relationship</option>
+            </select>
+          </div>
+          <textarea
+            id="postDescription"
+            rows="5"
+            placeholder="Description"
+            required
+            class="input-glow w-full rounded-3xl border border-white/10 bg-slate-900/80 px-4 py-3 text-slate-100 outline-none transition"
+          ></textarea>
+          <div class="grid gap-4 sm:grid-cols-2">
+            <input
+              id="postImage"
+              type="url"
+              placeholder="Optional image URL"
+              class="input-glow w-full rounded-3xl border border-white/10 bg-slate-900/80 px-4 py-3 text-slate-100 outline-none transition"
+            />
+            <label
+              class="inline-flex items-center gap-3 rounded-3xl border border-white/10 bg-slate-900/80 px-4 py-3 text-slate-200"
+            >
+              <input
+                id="postAnonymous"
+                type="checkbox"
+                class="h-4 w-4 rounded accent-violet-400"
+              />
+              Post anonymously
+            </label>
+          </div>
+          <div
+            class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between"
+          >
+            <small class="text-slate-400"
+              >Check your gist before sending. This is a frontend demo
+              only.</small
+            >
+            <button
+              type="submit"
+              class="rounded-full bg-violet-500 px-6 py-3 text-sm font-semibold text-white transition hover:bg-violet-400"
+            >
+              Submit Gist
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <script src="script.js"></script>
+
+    <!-- Firebase Firestore Integration -->
+    <script type="module">
+      import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
+      import {
+        getFirestore,
+        collection,
+        addDoc,
+        query,
+        where,
+        onSnapshot,
+        orderBy,
+      } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
+
+      // ========================================
+      // 1. FIREBASE CONFIG (Replace with your credentials)
+      // ========================================
+      const firebaseConfig = {
+        apiKey: "AIzaSyAqP2A4LPjC84kH9a0CYVKI58y9eNdTHns",
+        authDomain: "amebo-media-52ce2.firebaseapp.com",
+        projectId: "amebo-media-52ce2",
+        storageBucket: "amebo-media-52ce2.firebasestorage.app",
+        messagingSenderId: "302443131432",
+        appId: "1:302443131432:web:6d4d0ae5e556017565fb1d",
+        measurementId: "G-B11MW1NX7H",
+      };
+
+      // Initialize Firebase
+      const app = initializeApp(firebaseConfig);
+      const db = getFirestore(app);
+
+      console.log("✅ Firebase initialized");
+
+      // ========================================
+      // 2. FORM SUBMISSION HANDLER
+      // ========================================
+      const submissionForm = document.getElementById("submissionForm");
+      const postTitleInput = document.getElementById("postTitle");
+      const postCategoryInput = document.getElementById("postCategory");
+      const postDescriptionInput = document.getElementById("postDescription");
+      const postImageInput = document.getElementById("postImage");
+      const modalOverlay = document.getElementById("modalOverlay");
+
+      submissionForm.addEventListener("submit", async (event) => {
+        event.preventDefault();
+
+        // Get form values
+        const title = postTitleInput.value.trim();
+        const category = postCategoryInput.value;
+        const description = postDescriptionInput.value.trim();
+        const image =
+          postImageInput.value.trim() ||
+          "https://images.pexels.com/photos/3182749/pexels-photo-3182749.jpeg?auto=compress&cs=tinysrgb&w=800";
+
+        // Validate
+        if (!title || !category || !description) {
+          alert("❌ Please fill in all required fields");
+          return;
+        }
+
+        try {
+          // Save to Firestore
+          const docRef = await addDoc(collection(db, "posts"), {
+            title: title,
+            category: category,
+            description: description,
+            image: image,
+            approved: false, // Admin approval needed
+            likes: 0,
+            timestamp: new Date(),
+            comments: 0,
+            shares: 0,
+          });
+
+          console.log("✅ Post submitted with ID: ", docRef.id);
+
+          // Show success
+          alert("✅ Your gist submitted! Pending admin approval.");
+
+          // Reset form
+          submissionForm.reset();
+          postImageInput.value = "";
+
+          // Close modal
+          modalOverlay.classList.add("hidden");
+        } catch (error) {
+          console.error("❌ Error saving post: ", error);
+          alert("❌ Failed to submit. Please try again.");
+        }
+      });
+
+      // ========================================
+      // 3. LOAD & DISPLAY APPROVED POSTS
+      // ========================================
+      const feedGrid = document.getElementById("feedGrid");
+
+      // Real-time listener for approved posts only
+      const q = query(
+        collection(db, "posts"),
+        where("approved", "==", true),
+        orderBy("timestamp", "desc"),
+      );
+
+      onSnapshot(
+        q,
+        (snapshot) => {
+          feedGrid.innerHTML = ""; // Clear previous posts
+
+          if (snapshot.empty) {
+            feedGrid.innerHTML =
+              '<p class="col-span-full text-center text-slate-400">No approved posts yet.</p>';
+            return;
+          }
+
+          snapshot.forEach((doc) => {
+            const post = doc.data();
+            const postCard = document.createElement("article");
+            postCard.className =
+              "interactive-card group overflow-hidden rounded-[1.75rem] border border-white/10 bg-slate-950/85 shadow-xl shadow-black/20 transition duration-300 hover:-translate-y-1 hover:border-violet-400/30";
+            postCard.innerHTML = `
+            <div class="relative overflow-hidden">
+              <img src="${post.image}" alt="${post.title}" class="h-56 w-full object-cover transition duration-500 group-hover:scale-105" />
+              <span class="absolute left-4 top-4 rounded-full bg-violet-500/90 px-3 py-1 text-xs font-semibold uppercase tracking-[0.2em] text-white">${post.category}</span>
+            </div>
+            <div class="p-5">
+              <h3 class="text-xl font-semibold text-white">${post.title}</h3>
+              <p class="mt-3 text-sm leading-6 text-slate-300">${post.description}</p>
+              <div class="mt-5 flex items-center justify-between text-slate-400">
+                <div class="flex items-center gap-4 text-sm">
+                  <span><i class="fas fa-heart"></i> ${post.likes}</span>
+                  <span><i class="fas fa-comment"></i> ${post.comments}</span>
+                  <span><i class="fas fa-share"></i> ${post.shares}</span>
+                </div>
+                <button class="rounded-full border border-white/10 bg-white/5 px-4 py-2 text-xs uppercase tracking-[0.24em] text-slate-200 transition hover:border-violet-400 hover:text-violet-300">View</button>
+              </div>
+            </div>
+          `;
+            feedGrid.appendChild(postCard);
+          });
+        },
+        (error) => {
+          console.error("❌ Error loading posts: ", error);
+          feedGrid.innerHTML =
+            '<p class="col-span-full text-center text-red-400">Error loading posts.</p>';
+        },
+      );
+
+      console.log("✅ Firestore listeners ready");
+    </script>
+  </body>
+</html>

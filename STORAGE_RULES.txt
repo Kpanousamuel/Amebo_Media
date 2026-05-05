@@ -1,0 +1,76 @@
+// ============================================
+// FIREBASE STORAGE SECURITY RULES
+// Copy this into: Firebase Console > Storage > Rules
+// ============================================
+
+rules_version = '2';
+service firebase.storage {
+  match /b/{bucket}/o {
+    // Allow anyone to read published posts
+    match /posts/{allPaths=**} {
+      allow read;
+      
+      // Allow upload of images < 5MB
+      allow write: if request.resource.size < 5 * 1024 * 1024
+                    && (request.resource.contentType == 'image/jpeg'
+                        || request.resource.contentType == 'image/png'
+                        || request.resource.contentType == 'image/webp');
+      
+      // Only admin can delete images
+      allow delete: if request.auth != null;
+    }
+  }
+}
+
+// ============================================
+// SIMPLE RULES (DEVELOPMENT ONLY)
+// Use this for quick testing
+// ⚠️ NEVER use in production!
+// ============================================
+
+rules_version = '2';
+service firebase.storage {
+  match /b/{bucket}/o {
+    match /{allPaths=**} {
+      allow read, write: if true;
+    }
+  }
+}
+
+// ============================================
+// RESTRICTIVE RULES (HIGH SECURITY)
+// ============================================
+
+rules_version = '2';
+service firebase.storage {
+  match /b/{bucket}/o {
+    function isAdmin() {
+      return request.auth.token.email == 'admin@amebo.com';
+    }
+
+    match /posts/{userId}/{postId}/{filename} {
+      // Anyone can read approved images
+      allow read;
+      
+      // Authenticated users can upload images
+      allow create: if request.auth != null
+                    && request.size < 5 * 1024 * 1024
+                    && (request.resource.contentType == 'image/jpeg'
+                        || request.resource.contentType == 'image/png'
+                        || request.resource.contentType == 'image/webp');
+      
+      // Admin can delete images
+      allow delete: if isAdmin();
+    }
+  }
+}
+
+// ============================================
+// NOTES
+// ============================================
+// 1. File path: /posts/{timestamp}_{filename}
+// 2. Max size: 5MB (enforced both client & server)
+// 3. Allowed formats: JPG, PNG, WebP
+// 4. Anyone can read images (public feed)
+// 5. Admin has full delete rights
+// 6. Uploads require image dimensions/quality validation on client

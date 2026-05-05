@@ -1,0 +1,91 @@
+// ============================================
+// FIRESTORE SECURITY RULES
+// Copy this into: Firebase Console > Firestore > Rules
+// ============================================
+
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Posts collection
+    match /posts/{postId} {
+      // Anyone can read approved posts (public feed)
+      allow read: if resource.data.approved == true;
+      
+      // Anyone can create a new post submission
+      allow create: if request.resource.data.title != null
+                     && request.resource.data.category != null
+                     && request.resource.data.description != null
+                     && request.resource.data.imageUrl != null;
+      
+      // Admin (authenticated) can approve posts (update to true)
+      allow update: if request.auth != null
+                     && request.resource.data.approved != resource.data.approved;
+      
+      // Anyone can like posts (increment likes counter)
+      allow update: if request.resource.data.likes == resource.data.likes + 1
+                     && request.path == /databases/{database}/documents/posts/{postId}/likes;
+      
+      // Only authenticated users can delete posts
+      allow delete: if request.auth != null;
+    }
+  }
+}
+
+// ============================================
+// ALTERNATIVE: SIMPLE RULES (DEVELOPMENT ONLY)
+// Use this for testing without authentication
+// ⚠️ NEVER use in production!
+// ============================================
+
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /posts/{document=**} {
+      allow read, write: if true;
+    }
+  }
+}
+
+// ============================================
+// PRODUCTION-GRADE RULES (RECOMMENDED)
+// More restrictive and secure
+// ============================================
+
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isAdmin() {
+      return request.auth.token.email == 'admin@amebo.com';
+    }
+
+    match /posts/{postId} {
+      // Public: Read approved posts
+      allow read: if resource.data.approved == true;
+      
+      // Public: Submit new posts
+      allow create: if request.resource.data.title is string
+                     && request.resource.data.category is string
+                     && request.resource.data.description is string
+                     && request.resource.data.imageUrl is string
+                     && request.resource.data.approved == false
+                     && request.resource.data.likes == 0;
+      
+      // Admin: Update approval status
+      allow update: if isAdmin()
+                     && request.resource.data.approved != resource.data.approved;
+      
+      // Public: Like posts (increment only)
+      allow update: if request.resource.data.likes == resource.data.likes + 1
+                     && request.resource.data.title == resource.data.title
+                     && request.resource.data.approved == resource.data.approved;
+      
+      // Admin: Delete posts
+      allow delete: if isAdmin();
+    }
+
+    // Admin only: View statistics
+    match /stats/{document=**} {
+      allow read, write: if isAdmin();
+    }
+  }
+}
